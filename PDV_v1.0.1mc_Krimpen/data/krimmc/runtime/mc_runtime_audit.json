@@ -1,0 +1,48 @@
+{
+  "schema": "pdv_mc_runtime_audit_v1",
+  "status": "PASS",
+  "source_shape": [
+    3923,
+    4018
+  ],
+  "viewer_shape": [
+    3923,
+    4018
+  ],
+  "source_start_date": "2015-01-01",
+  "source_end_date": "2025-12-31",
+  "source_reference_date": "2015-01-01",
+  "viewer_start_date": "2015-01-01",
+  "viewer_end_date": "2025-12-31",
+  "source_column_slice": [
+    0,
+    4018
+  ],
+  "array_layout": "parcel-major_epoch-minor",
+  "scalar_type": "float32",
+  "byte_order": "little-endian",
+  "mean_range_mm": [
+    -178.0840606689453,
+    13.371137619018555
+  ],
+  "sigma_range_mm": [
+    0.0,
+    6.039793968200684
+  ],
+  "sigma_level": 1,
+  "sigma_reference_behavior": "not_rebased_with_mean",
+  "parcel_alignment": "producer-declared Parquet row order; matching model file digest and unique pnt_id verified",
+  "runtime_parcel_axis_checked": true,
+  "runtime_epoch_axis_checked": true,
+  "model_parameters_sha256": "e51bd1ed746d438ca36add754504cc83bc49c784a0d582f3ab8205bfe9525a47",
+  "npz_sha256": "ace77807bf3817074ad7c1c740429b05fbaba5aeafc31534250915ee478ce7d9",
+  "manifest_sha256": "90e98c41f85c038adfb22df610194c01b94b9bef614c1952915fdf1fc0dd2d43",
+  "runtime_parcel_axis_sha256": "abdc7dc460c909c0d2435d8a43bd7cffd37ba695d43bcea28594bc73f7cc4114",
+  "runtime_epoch_axis_sha256": "d2b4c67ca62f206f3483ad9dd0d7861a633493f9d57b60868e7030d2da82b615",
+  "mean_asset_sha256": "13c9b73760f85229c2a5e3aed4aa40e0f17dad9a2d7041389cfb3fc25789ff14",
+  "sigma_asset_sha256": "278f11c6704b5b5ec620d763b3ebf274e853eb6c4a81b51fdc844935c5d468a2",
+  "band_range_mm": [
+    -180.94226789474487,
+    13.74166950583458
+  ]
+}

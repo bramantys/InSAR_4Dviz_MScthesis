@@ -1,0 +1,193 @@
+{
+  "schema": "proto2_parcel_runtime_asset_registry_d7_3_v1",
+  "project_key": "krim2",
+  "created_utc": "2026-11-29T06:42:43.397Z",
+  "asset_count": 19,
+  "total_bytes": 96729251,
+  "assets": [
+    {
+      "role": "parcel_geometry",
+      "file": "runtime/parcel_geometry.geojson",
+      "size_bytes": 10757852,
+      "sha256": "1205f2b8390fec0a360b2119f715768f65b3e000e210af6b165ffaef61558191",
+      "format": "geojson",
+      "count": 5562
+    },
+    {
+      "role": "parcel_metadata",
+      "file": "runtime/parcel_metadata.json",
+      "size_bytes": 3716199,
+      "sha256": "a9db2e2c2b3c9037ef99450f01d5f18e411fed966ecf518a9063fbb4d43e40e3",
+      "format": "json",
+      "count": 5562
+    },
+    {
+      "role": "reference_ground_clipped",
+      "file": "runtime/reference_ground_clipped.geojson",
+      "size_bytes": 6491129,
+      "sha256": "758eb60aa90bcb85f26c300b778412ef9695058c8fb2bc8ec21e3677ca39bea6",
+      "format": "geojson",
+      "count": 3238,
+      "processing_crs": "EPSG:28992"
+    },
+    {
+      "role": "depth_collar",
+      "file": "runtime/depth_collar.geojson",
+      "size_bytes": 21221,
+      "sha256": "f76789ed957cd120f28691964a4f4b294a2ebbc2047995a10cefde70b6bf6146",
+      "format": "geojson",
+      "count": 1,
+      "margin_m": 20000
+    },
+    {
+      "role": "ground_clip_audit",
+      "file": "runtime/ground_clip_audit.json",
+      "size_bytes": 3171,
+      "sha256": "a08912d3c3a64f896c916827926204febdfd01d6a4eabd6a4aa6dc299bcd8d3f",
+      "format": "json",
+      "schema": "proto2_parcel_ground_clip_audit_d7_2r_v1",
+      "execution_mode": "python_project_specific"
+    },
+    {
+      "role": "surface_reference_floor",
+      "file": "runtime/surface_reference_floor.geojson",
+      "size_bytes": 6592378,
+      "sha256": "3aa1c1280a602ff686493764bd3af19694e62cc2a7fa2d40541a8d8921220da6",
+      "format": "geojson",
+      "presentation_only": true,
+      "count": 3292,
+      "margin_m": 50
+    },
+    {
+      "role": "surface_depth_collar",
+      "file": "runtime/surface_depth_collar.geojson",
+      "size_bytes": 32067,
+      "sha256": "65db5c2c0af07cdc03e604d166d58ded26a2bd7edc6b45f85ee2df94e621faa1",
+      "format": "geojson",
+      "presentation_only": true,
+      "count": 1,
+      "margin_m": 50
+    },
+    {
+      "role": "surface_rim_envelope",
+      "file": "runtime/surface_rim_envelope.geojson",
+      "size_bytes": 29475,
+      "sha256": "f6f4bde669abf495dc998ad165be0273a4397c7d4489213b3a78afbf3c0880fb",
+      "format": "geojson",
+      "presentation_only": true,
+      "count": 2,
+      "margin_m": 50
+    },
+    {
+      "role": "metric_grid_1km",
+      "file": "runtime/metric_grid_1km.geojson",
+      "size_bytes": 67782,
+      "sha256": "111783953cddba247201d38a4dcec6f9180f9c28ce7403dc83be15b841043be0",
+      "format": "geojson",
+      "presentation_only": true,
+      "count": 38,
+      "spacing_m": 1000,
+      "processing_crs": "EPSG:28992"
+    },
+    {
+      "role": "moving_parcel_ids",
+      "file": "runtime/moving_parcel_ids.json",
+      "size_bytes": 51636,
+      "sha256": "abdc7dc460c909c0d2435d8a43bd7cffd37ba695d43bcea28594bc73f7cc4114",
+      "format": "json",
+      "count": 3923
+    },
+    {
+      "role": "blank_parcel_ids",
+      "file": "runtime/blank_parcel_ids.json",
+      "size_bytes": 21626,
+      "sha256": "41f9b16b3cd0b3a14af98ac97bf8bf887b1e65c341839cc0d5cdd7f14d418e33",
+      "format": "json",
+      "count": 1639
+    },
+    {
+      "role": "epoch_axis",
+      "file": "runtime/epoch_axis.json",
+      "size_bytes": 39586,
+      "sha256": "bc52d525297f5460edf0c9a79d7392abc34d509f3260b972e36595e5f70300e7",
+      "format": "json",
+      "count": 2192
+    },
+    {
+      "role": "reversible_displacement",
+      "file": "runtime/reversible.f32",
+      "size_bytes": 34396864,
+      "sha256": "d62c311e0d83e84a90bf836ba574be3c4cc41f9c656d6c81db8ad22f27b2114a",
+      "format": "float32-le",
+      "shape": [
+        3923,
+        2192
+      ],
+      "unit": "mm"
+    },
+    {
+      "role": "irreversible_displacement",
+      "file": "runtime/irreversible.f32",
+      "size_bytes": 34396864,
+      "sha256": "ecdb40eef5308c4a03722dfae4d7383b3b1f3155e4affc305f70741102950ddc",
+      "format": "float32-le",
+      "shape": [
+        3923,
+        2192
+      ],
+      "unit": "mm"
+    },
+    {
+      "role": "irreversible_velocity",
+      "file": "runtime/irreversible_velocity.f32",
+      "size_bytes": 15692,
+      "sha256": "cbb63245abe3d5e0cf7cf2d4aa29d35b98b37bdc0407b3539ac4fc8fd66237a5",
+      "format": "float32-le",
+      "shape": [
+        3923
+      ],
+      "unit": "mm/yr"
+    },
+    {
+      "role": "knmi_weather",
+      "file": "runtime/knmi_weather.json",
+      "size_bytes": 36382,
+      "sha256": "a08bf089b2070f2ac0e7862abae77892d71c3ee7963a419a7ad9ad6118341bcf",
+      "format": "json",
+      "unit": "mm/day",
+      "channels": [
+        "precip_mm_day",
+        "evapo_mm_day"
+      ],
+      "alignment": "runtime_epoch_axis"
+    },
+    {
+      "role": "runtime_row_by_geometry",
+      "file": "runtime/runtime_row_by_geometry.i32",
+      "size_bytes": 22248,
+      "sha256": "1e114b35b8675b9bce6492ecadc15295bcd393842101f42407638f85b50d1772",
+      "format": "int32-le",
+      "shape": [
+        5562
+      ],
+      "blank_sentinel": -1
+    },
+    {
+      "role": "geometry_index_by_runtime_row",
+      "file": "runtime/geometry_index_by_runtime_row.u32",
+      "size_bytes": 15692,
+      "sha256": "1c2824a68895b3f388c010f48d345ec5fcff2236a731c4b46e2218bac0d62969",
+      "format": "uint32-le",
+      "shape": [
+        3923
+      ]
+    },
+    {
+      "role": "runtime_contract",
+      "file": "runtime/runtime_contract.json",
+      "size_bytes": 21387,
+      "sha256": "6eec7f011b292ac7bc047b49c073e3612693f37948f3349862716d40c88a136a",
+      "format": "json"
+    }
+  ]
+}

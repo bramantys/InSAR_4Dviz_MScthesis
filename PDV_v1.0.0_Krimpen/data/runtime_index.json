@@ -1,0 +1,29 @@
+{
+    "projects":  [
+                     {
+                         "capabilities":  {
+                                              "parcel_source_adapter":  true,
+                                              "parcel_runtime_pack":  true,
+                                              "parcel_renderer":  true,
+                                              "total_uncertainty":  false,
+                                              "exact_reference_ground":  true,
+                                              "outer_depth_collar":  true,
+                                              "irreversible_reference_toggle":  true,
+                                              "selected_epoch_irreversible_reference":  true,
+                                              "reversible_reference_unchanged":  true,
+                                              "pyspams_knmi_source":  true,
+                                              "knmi_weather_overlay":  true,
+                                              "csv_runtime_source":  false
+                                          },
+                         "adapter_ready":  true,
+                         "runtime_contract":  "krim2/runtime/runtime_contract.json",
+                         "runtime_asset_registry":  "krim2/runtime/runtime_asset_registry.json",
+                         "key":  "krim2",
+                         "label":  "Krimpen_final_test",
+                         "renderer_connected":  true,
+                         "runtime_packed":  true
+                     }
+                 ],
+    "schema":  "proto2_parcel_runtime_index_d7_3_v1",
+    "active_project_key":  "krim2"
+}
