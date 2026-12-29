@@ -1,28 +1,7 @@
-# MSc Thesis Project: InSAR 4D Viewer Prototypes
+# Spatiotemporal Visualization of InSAR Ground Deformation
 
-**Release date:** 2026-08-24  
-**Thesis:** *Spatiotemporal Visualization of InSAR Ground Deformation*  
-**Author:** Ridan Bramantya · 6188575
+MSc thesis project · Ridan Bramantya · Delft University of Technology
 
-Recommended use: desktop or laptop browser with WebGL enabled.
+## [Open the project website](https://bramantys.github.io/InSAR_4Dviz_MScthesis/)
 
-## Current releases (Deck.gl)
-**Release date:** 2026-08-24
-
-## Prototype 1 — RUM based
-
-Made with Deck.gl and MapLibre.
-
-Example datasets:
-- Jakarta
-- Groningen
-
-## Prototype 2 — Parcel based
-
-Made with Deck.gl and MapLibre.
-
-Example datasets:
-- Krimpenerwaard
-- Delfland
-
-Earlier releases can be seen in the repository.
+Explore SDV and PDV, interactive visualization portals, software packages, user manuals, and video tutorials.

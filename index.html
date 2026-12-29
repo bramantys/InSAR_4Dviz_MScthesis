@@ -3,241 +3,514 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MSc Thesis Project: InSAR 4D Viewer Prototypes</title>
+  <meta name="theme-color" content="#13222a">
+  <meta name="description" content="Strapdown Visualizer (SDV), Parcel Deformation Visualizer (PDV), Studio Mode, interactive InSAR deformation visualizations, and downloadable research software.">
+  <title>Spatiotemporal Visualization of InSAR Ground Deformation | MSc Thesis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Slab:wght@700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --text: #202124;
-      --muted: #5f6368;
-      --line: #d9dde3;
-      --blue: #1a73e8;
-      --p1: #edf6ee;
-      --p2: #edf4fb;
-      --legacy: #eeeeee;
+      color-scheme: dark;
+      --background: #13222a;
+      --outer-background: #080f13;
+      --panel: #1a2c36;
+      --portal: #284957;
+      --button: #22343e;
+      --outline: #405762;
+      --text: #f4f6f7;
+      --muted: #d2dce0;
+      --accent: #9dc7dc;
+      --hover: #355968;
+      --sans: "Roboto", Arial, sans-serif;
+      --slab: "Roboto Slab", Georgia, serif;
     }
-
-    * { box-sizing: border-box; }
-
-    body {
-      font-family: Arial, Helvetica, sans-serif;
-      margin: 40px;
-      max-width: 980px;
-      line-height: 1.5;
-      color: var(--text);
-      background: #fff;
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--outer-background); color: var(--text); font-family: var(--sans); }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible, button:focus-visible { outline: 2px solid #e8f5fb; outline-offset: 3px; }
+    img { display: block; max-width: 100%; }
+    [hidden] { display: none !important; }
+    .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .canvas { width: 100%; max-width: 1200px; margin-inline: auto; container: landing / inline-size; }
+    .sheet {
+      /* A4 design grid: 210 × 297 units, scaled to the current desktop width.
+         21-based spacing: 5.25, 2.625 and 10.5. */
+      --u: calc(100cqw / 210);
+      --margin: calc(5.25 * var(--u));
+      --half: calc(2.625 * var(--u));
+      --radius: calc(0.9 * var(--u));
+      --body: max(10px, calc(2.469 * var(--u)));
+      --h2: calc(4.939 * var(--u));
+      min-height: calc(297 * var(--u));
+      background: var(--background);
+      display: flex;
+      flex-direction: column;
+      padding: calc(6.6 * var(--u)) var(--margin) calc(4.2 * var(--u));
+      font-size: var(--body);
+      line-height: 1.35;
     }
-
-    h1 {
-      font-size: 28px;
-      margin: 0 0 6px;
-    }
-
-    h2 {
-      margin-top: 34px;
-      margin-bottom: 6px;
-      font-size: 21px;
-    }
-
-    .thesis-title {
-      margin: 0 0 14px;
-      color: #444;
-      font-size: 15px;
-      font-weight: 600;
-    }
-
-    .meta,
-    .intro,
-    .section-note {
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    .meta {
-      margin-top: -4px;
-    }
-
-    .meta a {
-      color: var(--blue);
-    }
-
-    .intro {
-      max-width: 900px;
-    }
-
-    .section-note {
-      margin-top: -2px;
-      max-width: 920px;
-    }
-
-    .viewer-grid {
+    h1, h2, h3, p { margin: 0; }
+    h1, h2, h3 { font-family: var(--slab); font-weight: 700; }
+    .masthead {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px 16px;
-      margin: 16px 0 26px;
+      grid-template-columns: minmax(0, 1fr) calc(40 * var(--u));
+      align-items: center;
+      gap: var(--margin);
+      padding-inline: var(--margin);
+      margin-bottom: calc(4.6 * var(--u));
     }
-
-    .viewer-card {
-      position: relative;
-      display: block;
-      padding: 16px 18px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      color: var(--blue);
-      text-decoration: none;
-      transition: 0.15s ease;
-      min-height: 92px;
+    .eyebrow { font-weight: 700; font-size: calc(3.528 * var(--u)); margin-bottom: calc(0.9 * var(--u)); }
+    h1 { font-size: calc(6.35 * var(--u)); line-height: 1.12; letter-spacing: -.025em; }
+    .title-line { display: block; }
+    .meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: .22em .55em; margin-top: calc(2.1 * var(--u)); color: var(--muted); line-height: 1.3; }
+    .meta a:hover { color: var(--text); text-decoration: underline; }
+    .meta-separator { opacity: .7; }
+    .thesis-placeholder { color: var(--muted); }
+    .brand { display: flex; justify-content: flex-end; align-items: center; }
+    .brand img { width: 100%; height: auto; max-height: calc(18 * var(--u)); object-fit: contain; }
+    .hero {
+      display: grid; grid-template-columns: minmax(0, 160fr) minmax(0, 34.25fr);
+      gap: var(--margin); align-items: stretch;
     }
-
-    .viewer-card:hover {
-      transform: translateY(-1px);
-      border-color: #a9c7f5;
-      box-shadow: 0 4px 14px rgba(26, 115, 232, 0.12);
+    .media-stage {
+      position: relative; aspect-ratio: 16 / 9; overflow: hidden;
+      background: #10191e; border-radius: var(--radius); min-width: 0;
+      isolation: isolate;
+      outline: 1px solid rgba(163, 194, 209, .55);
+      box-shadow: 0 0 0 3px rgba(145, 179, 196, .05), 0 0 18px rgba(145, 179, 196, .16);
     }
-
-    .viewer-card strong {
-      display: block;
-      color: var(--text);
-      font-size: 16px;
-      margin-bottom: 5px;
-      padding-right: 58px;
+    .gallery, .slide, .video-overlay { position: absolute; inset: 0; }
+    .slide { width: 100%; height: 100%; object-fit: contain; }
+    .gallery-btn, .close-video, .video-external {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(15, 25, 31, .84); color: #fff;
+      border: 1px solid rgba(255,255,255,.25); border-radius: 999px;
     }
-
-    .viewer-card span {
-      display: block;
-      color: var(--muted);
-      font-size: 13px;
+    .gallery-btn:hover, .close-video:hover, .video-external:hover { background: #284957; }
+    .gallery-btn { position: absolute; top: 50%; transform: translateY(-50%); width: calc(5.25 * var(--u)); height: calc(5.25 * var(--u)); min-width: 27px; min-height: 27px; font-size: max(13px, calc(2.9 * var(--u))); }
+    .prev { left: calc(1.2 * var(--u)); }
+    .next { right: calc(1.2 * var(--u)); }
+    .carousel-controls {
+      position: absolute; bottom: calc(1.35 * var(--u)); left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 5px;
+      background: rgba(15, 25, 31, .84); border: 1px solid rgba(255,255,255,.22);
+      padding: 3px 7px; border-radius: 999px;
     }
-
-    .p1-card { background: var(--p1); }
-    .p2-card { background: var(--p2); }
-
-    .legacy-card {
-      background: var(--legacy);
-      min-height: 68px;
-      padding-top: 13px;
-      padding-bottom: 13px;
-      opacity: 0.82;
+    .dot, .pause { display: grid; place-items: center; background: transparent; border: 0; padding: 0; height: 22px; color: #fff; }
+    .dot { width: 18px; }
+    .dot::after { content: ""; width: 6px; height: 6px; background: #a4b2b9; border-radius: 50%; }
+    .dot[aria-current="true"]::after { background: white; width: 9px; height: 9px; }
+    .pause { width: 22px; border-left: 1px solid rgba(255,255,255,.25); padding-left: 4px; }
+    .pause .icon { width: 13px; height: 13px; }
+    .video-overlay { background: #000; z-index: 3; }
+    .video-player, .video-player iframe { width: 100%; height: 100%; }
+    .video-player iframe { display: block; border: 0; }
+    .close-video, .video-external { position: absolute; top: calc(1.2 * var(--u)); padding: .36em .64em; min-height: 28px; z-index: 4; font-weight: 700; font-size: max(12px, var(--body)); gap: .4em; }
+    .close-video { right: calc(1.2 * var(--u)); }
+    .video-external { left: calc(1.2 * var(--u)); }
+    .video-sidebar { min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: calc(1.6 * var(--u)); }
+    .heading { display: grid; gap: calc(0.75 * var(--u)); }
+    h2 { font-size: var(--h2); line-height: 1.15; letter-spacing: -.018em; }
+    .subtitle { color: var(--muted); font-size: var(--body); line-height: 1.3; }
+    .video-list { display: flex; flex-direction: column; justify-content: space-between; gap: calc(1.3 * var(--u)); flex: 1; }
+    .video-thumb {
+      display: block; overflow: hidden; border-radius: calc(.55 * var(--u));
+      background: #f4f6f7; color: #18262e; border: 1px solid transparent;
+      text-align: center; transition: border-color .15s, box-shadow .15s;
     }
-
-    .legacy-card:hover {
-      opacity: 1;
-      background: #f4f4f4;
+    .video-thumb:hover, .video-thumb[aria-current="true"] { border-color: #9dc7dc; box-shadow: 0 0 0 1px #9dc7dc; }
+    .thumb-figure { display: block; aspect-ratio: 16/9; overflow: hidden; position: relative; background: #263d49; }
+    .thumb-figure img { width: 100%; height: 100%; object-fit: cover; }
+    .thumb-play {
+      position: absolute; right: 6%; bottom: 8%; width: calc(4.4 * var(--u)); height: calc(4.4 * var(--u));
+      min-width: 23px; min-height: 23px; display: grid; place-items: center;
+      background: rgba(18,34,42,.88); color: white; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.45); font-size: max(10px, calc(2.2 * var(--u)));
     }
-
-    .current::after {
-      content: "CURRENT";
-      position: absolute;
-      top: 11px;
-      right: 11px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: var(--blue);
-      color: #fff;
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
+    .thumb-label { display: block; font-size: max(10px, calc(2.4 * var(--u))); font-weight: 700; line-height: 1.1; padding: calc(.45 * var(--u)) 3px; }
+    .section { margin-top: calc(5.25 * var(--u)); }
+    .section .heading { margin-bottom: calc(1.8 * var(--u)); }
+    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--margin); }
+    .bundle {
+      padding: calc(4.1 * var(--u));
+      border: 1px solid var(--outline); background: var(--panel); border-radius: var(--radius);
+      display: grid; gap: var(--half); min-width: 0;
     }
-
-    .note-box {
-      margin-top: 28px;
-      padding: 14px 16px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: #fafafa;
-      font-size: 13px;
-      color: var(--muted);
+    .bundle-title { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--margin); min-height: calc(5.25 * var(--u)); }
+    .bundle-title h3 { font-size: var(--h2); line-height: 1.12; padding-left: calc(1.3 * var(--u)); }
+    .bundle-title p { color: var(--muted); line-height: 1.25; }
+    .portal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--half); }
+    .portal, .resource, .legacy-link {
+      min-width: 0; display: flex; align-items: center; justify-content: center;
+      border: 1px solid var(--outline); border-radius: var(--radius);
+      transition: background .15s, border-color .15s;
+      line-height: 1.2; text-align: center;
     }
-
-    .note-box ul {
-      margin: 0;
-      padding-left: 20px;
+    .portal:hover, .resource:hover, .legacy-link:hover { background: var(--hover); border-color: #7596a6; }
+    .portal {
+      flex-direction: column; gap: calc(1.6 * var(--u)); min-height: calc(19.5 * var(--u));
+      padding: calc(1.2 * var(--u)); background: var(--portal); font-size: calc(2.95 * var(--u));
+      font-weight: 500; overflow-wrap: anywhere;
     }
-
-    .note-box li + li {
-      margin-top: 5px;
+    .portal .icon { width: calc(5.4 * var(--u)); height: calc(5.4 * var(--u)); }
+    .resource {
+      min-height: calc(8.7 * var(--u)); gap: calc(1.65 * var(--u)); padding: calc(1.0 * var(--u));
+      background: var(--button); font-size: calc(2.95 * var(--u)); font-weight: 500;
     }
-
-    .repo-link {
-      display: inline-block;
-      margin-top: 8px;
-      color: var(--blue);
-      font-size: 14px;
+    .resource .icon, .legacy-link .icon { width: calc(3.7 * var(--u)); height: calc(3.7 * var(--u)); }
+    .custom-bundle { padding: calc(3.2 * var(--u)) calc(4.1 * var(--u)); gap: calc(1.5 * var(--u)); }
+    .custom-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: .4em 1.25em; }
+    .custom-heading h3 { font-size: calc(2.8 * var(--u)); line-height: 1.15; }
+    .custom-heading p { color: var(--muted); }
+    .custom-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--half); }
+    .custom-layout .portal { min-height: 0; }
+    .custom-resources { display: grid; gap: var(--half); }
+    .custom-resources .resource { font-size: max(11px, calc(2.65 * var(--u))); }
+    .legacy-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--margin); }
+    .legacy-link { min-height: calc(9 * var(--u)); gap: calc(1.6 * var(--u)); padding: calc(1.2 * var(--u)); background: var(--button); color: var(--muted); font-size: calc(2.85 * var(--u)); font-weight: 500; }
+    .desktop-note { display: flex; justify-content: center; align-items: center; gap: .55em; color: var(--muted); text-align: center; margin-top: calc(3.5 * var(--u)); }
+    .site-footer { margin-top: auto; padding-top: calc(3.5 * var(--u)); text-align: center; }
+    .repo-link { display: inline-flex; align-items: center; justify-content: center; gap: .55em; font-family: var(--slab); font-size: var(--h2); font-weight: 700; color: var(--text); line-height: 1.15; }
+    .repo-link:hover { color: var(--accent); }
+    .repo-link .icon { width: .9em; height: .9em; }
+    @media screen {
+    @container landing (max-width: 820px) {
+      .sheet { --margin: 18px; --half: 10px; --radius: 5px; --body: 13px; --h2: 21px; min-height: 0; padding: 23px var(--margin) 24px; }
+      .masthead { padding-inline: 0; grid-template-columns: minmax(0, 1fr) minmax(72px, 20%); gap: 14px; margin-bottom: 20px; }
+      .eyebrow { font-size: 15px; margin-bottom: 5px; }
+      h1 { font-size: clamp(22px, 4vw, 32px); line-height: 1.2; letter-spacing: -.01em; }
+      .title-line { display: inline; }
+      .title-line + .title-line::before { content: " "; }
+      .meta { font-size: 11px; margin-top: 9px; }
+      .brand img { max-height: 78px; }
+      .hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+      .video-sidebar { gap: 10px; }
+      .video-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+      .thumb-label { padding: 5px 2px; font-size: 11px; }
+      .video-thumb { border-radius: 4px; }
+      .thumb-play { width: 28px; height: 28px; font-size: 13px; }
+      .gallery-btn { min-width: 34px; min-height: 34px; }
+      .close-video, .video-external { font-size: 12px; top: 6px; min-height: 32px; }
+      .close-video { right: 6px; }
+      .video-external { left: 6px; }
+      .heading { gap: 4px; }
+      .section { margin-top: 23px; }
+      .section .heading { margin-bottom: 10px; }
+      .two-col { gap: 12px; }
+      .bundle { padding: 12px; gap: 10px; }
+      .bundle-title { gap: 10px; min-height: 0; }
+      .bundle-title h3 { padding-left: 0; font-size: 23px; }
+      .portal { min-height: 78px; font-size: 13px; padding: 8px; gap: 6px; }
+      .portal .icon { width: 23px; height: 23px; }
+      .resource { min-height: 43px; padding: 7px; font-size: 13px; gap: 7px; }
+      .resource .icon, .legacy-link .icon { width: 18px; height: 18px; }
+      .custom-bundle { gap: 8px; }
+      .custom-heading h3 { font-size: 15px; }
+      .custom-layout { gap: 8px; }
+      .custom-resources { gap: 8px; }
+      .custom-resources .resource { font-size: 12px; }
+      .legacy-grid { gap: 9px; }
+      .legacy-link { min-height: 44px; font-size: 12px; padding: 7px; gap: 6px; }
+      .desktop-note { margin-top: 16px; }
+      .site-footer { padding-top: 23px; }
     }
-
-    @media (max-width: 700px) {
-      body { margin: 24px; }
-      .viewer-grid { grid-template-columns: 1fr; }
+    @container landing (max-width: 570px) {
+      .sheet { --margin: 14px; }
+      .masthead { grid-template-columns: minmax(0, 1fr) 70px; gap: 10px; }
+      h1 { font-size: 21px; }
+      .meta { font-size: 11px; overflow-wrap: anywhere; }
+      .brand { align-self: start; padding-top: 4px; }
+      .two-col { grid-template-columns: minmax(0, 1fr); }
+      .legacy-grid { grid-template-columns: minmax(0, 1fr); }
+      .video-external { font-size: 11px; }
+    }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; }
+    }
+    @page { size: A4 portrait; margin: 0; }
+    @media print {
+      body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .canvas { width: 210mm; max-width: none; }
+      .sheet { --body: calc(2.469 * var(--u)); }
+      .thumb-label { font-size: calc(2.4 * var(--u)); }
+      .custom-resources .resource { font-size: calc(2.65 * var(--u)); }
+      .gallery-btn, .carousel-controls, .video-overlay { display: none !important; }
+      .gallery { display: block !important; }
+      .slide { display: none !important; }
+      .slide:first-of-type { display: block !important; }
+      .thumb-play { display: none; }
     }
   </style>
 </head>
 <body>
-  <h1>MSc Thesis Project: InSAR 4D Viewer Prototypes</h1>
-  <p class="thesis-title">Spatiotemporal Visualization of InSAR Ground Deformation</p>
+  <!-- Simple local line icons; no icon library or extra requests. -->
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></symbol>
+    <symbol id="i-package" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 5v8l9 5 9-5V8M12 13v8M7.5 5.5l9 5"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-3-3-6-3-10-2v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-4-1-7-1-10 2Zm0 0v15"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M9 5v14l11-7L9 5Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14" stroke-width="3"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M13 5h6v6m0-6-9 9M9 5H5v14h14v-4"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4M8 21h8"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 6v-3.8c0-1 .1-1.6-.5-2.2 3-.3 6.2-1.5 6.2-6.7a5.2 5.2 0 0 0-1.4-3.6 4.8 4.8 0 0 0-.1-3.6s-1.1-.4-3.7 1.4a13 13 0 0 0-7 0C6 1.7 4.9 2.1 4.9 2.1a4.8 4.8 0 0 0-.1 3.6 5.2 5.2 0 0 0-1.4 3.6c0 5.2 3.2 6.4 6.2 6.7-.5.5-.7 1.1-.7 2.2V22"/></symbol>
+  </svg>
 
-  <p class="meta">
-    Ridan Bramantya | 6188575<br>
-    <a href="mailto:rridanbramanty@tudelft.nl">rridanbramanty@tudelft.nl</a>
-  </p>
+  <div class="canvas">
+    <main class="sheet">
+      <header class="masthead">
+        <div>
+          <p class="eyebrow">MSc Thesis Project:</p>
+          <h1><span class="title-line">Spatiotemporal Visualization</span><span class="title-line">of InSAR Ground Deformation</span></h1>
+          <p class="meta">
+            <!-- Replace this span with the official TU Delft repository link when published. -->
+            <span class="thesis-placeholder">Thesis repository (forthcoming)</span>
+            <span class="meta-separator" aria-hidden="true">·</span>
+            <span>Ridan Bramantya</span>
+            <span class="meta-separator" aria-hidden="true">·</span>
+            <span>6188575</span>
+            <span class="meta-separator" aria-hidden="true">·</span>
+            <a href="mailto:ridanbramantya@student.tudelft.nl">ridanbramantya@student.tudelft.nl</a>
+          </p>
+        </div>
+        <div class="brand">
+          <img src="./tools/landing-page-assets/thumbnails/tu_logo_white.png" alt="Delft University of Technology">
+        </div>
+      </header>
 
-  <p class="intro">
-    Recommended use: desktop or laptop browser with WebGL enabled.
-  </p>
+      <div class="hero">
+        <div class="media-stage">
+          <div class="gallery" id="gallery" role="region" aria-roledescription="carousel" aria-label="Project showcase">
+            <img class="slide" src="./tools/landing-page-assets/carousel/carousel1.png" alt="Thesis cover" fetchpriority="high">
+            <img class="slide" src="./tools/landing-page-assets/carousel/carousel2.png" alt="Strapdown Visualizer introduction" hidden>
+            <img class="slide" src="./tools/landing-page-assets/carousel/carousel3.png" alt="Parcel Deformation Visualizer introduction" hidden>
+            <img class="slide" src="./tools/landing-page-assets/carousel/carousel4.png" alt="Studio Mode introduction" hidden>
+            <img class="slide" src="./tools/landing-page-assets/carousel/carousel5.png" alt="Customization examples" hidden>
+            <button type="button" class="gallery-btn prev" aria-label="Previous slide"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></button>
+            <button type="button" class="gallery-btn next" aria-label="Next slide"><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
+            <div class="carousel-controls" aria-label="Carousel controls">
+              <button type="button" class="dot" data-slide="0" aria-label="Show slide 1: Thesis cover" aria-current="true"></button>
+              <button type="button" class="dot" data-slide="1" aria-label="Show slide 2: SDV" aria-current="false"></button>
+              <button type="button" class="dot" data-slide="2" aria-label="Show slide 3: PDV" aria-current="false"></button>
+              <button type="button" class="dot" data-slide="3" aria-label="Show slide 4: Studio Mode" aria-current="false"></button>
+              <button type="button" class="dot" data-slide="4" aria-label="Show slide 5: Customization examples" aria-current="false"></button>
+              <button type="button" class="pause" id="pause-carousel" aria-label="Pause slideshow"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg></button>
+            </div>
+          </div>
+          <div class="video-overlay" id="video-overlay" role="region" aria-label="Video player" hidden>
+            <div class="video-player" id="video-player"></div>
+            <a class="video-external" id="watch-external" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">YouTube <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+            <button type="button" class="close-video" id="close-video" aria-label="Close video and return to gallery"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg> Close</button>
+          </div>
+        </div>
 
-  <h2>Current releases (Deck.gl)</h2>
+        <section class="video-sidebar" aria-labelledby="videos-heading">
+          <div class="heading">
+            <h2 id="videos-heading">A. Videos</h2>
+            <p class="subtitle">Introductions and Tutorials</p>
+          </div>
+          <div class="video-list">
+            <a class="video-thumb" href="https://youtu.be/qqeOs6vB240" data-video="qqeOs6vB240" data-title="Strapdown Visualizer (SDV) introduction" target="_blank" rel="noopener noreferrer" aria-label="Play SDV introduction" aria-current="false">
+              <span class="thumb-figure"><img src="./tools/landing-page-assets/thumbnails/thumb_SDV.png" alt=""><span class="thumb-play"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></span></span>
+              <span class="thumb-label">SDV</span>
+            </a>
+            <a class="video-thumb" href="https://youtu.be/OTWGEZlWMOE" data-video="OTWGEZlWMOE" data-title="Parcel Deformation Visualizer (PDV) introduction" target="_blank" rel="noopener noreferrer" aria-label="Play PDV introduction" aria-current="false">
+              <span class="thumb-figure"><img src="./tools/landing-page-assets/thumbnails/thumb_PDV.png" alt=""><span class="thumb-play"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></span></span>
+              <span class="thumb-label">PDV</span>
+            </a>
+            <a class="video-thumb" href="https://youtu.be/44K-o31Bzks" data-video="44K-o31Bzks" data-title="Studio Mode introduction and tutorials" target="_blank" rel="noopener noreferrer" aria-label="Play Studio Mode introduction and tutorials" aria-current="false">
+              <span class="thumb-figure"><img src="./tools/landing-page-assets/thumbnails/thumb_stumod.png" alt=""><span class="thumb-play"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></span></span>
+              <span class="thumb-label">Studio Mode</span>
+            </a>
+          </div>
+        </section>
+      </div>
 
-  <div class="viewer-grid">
-    <a class="viewer-card p1-card current" href="Proto1_RUM_1.0.1_JKTA/">
-      <strong>Prototype 1: Jakarta</strong>
-      <span>RUM based</span>
-    </a>
+      <section class="section" id="software" aria-labelledby="software-heading">
+        <div class="heading">
+          <h2 id="software-heading">B. Developed Visualization Software</h2>
+          <p class="subtitle">Version 1.0.0 · Thesis Chapter 4</p>
+        </div>
+        <div class="two-col">
+          <article class="bundle" id="sdv">
+            <div class="bundle-title">
+              <h3>SDV</h3>
+              <p>Spatiotemporal visualization software<br>for strapdown-derived InSAR deformation products</p>
+            </div>
+            <div class="portal-grid">
+              <a class="portal" href="https://bramantys.github.io/InSAR_4Dviz_MScthesis/sdv-jakarta/" target="_blank" rel="noopener noreferrer" aria-label="Open SDV Jakarta interactive portal"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>Jakarta</a>
+              <a class="portal" href="https://bramantys.github.io/InSAR_4Dviz_MScthesis/sdv-groningen/" target="_blank" rel="noopener noreferrer" aria-label="Open SDV Groningen interactive portal"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>Groningen</a>
+            </div>
+            <a class="resource" href="https://github.com/bramantys/InSAR_4Dviz_MScthesis/releases/download/SDV-v1.0.0/SDV_v1.0.0.zip" target="_blank" rel="noopener noreferrer" aria-label="Download SDV v1.0.0 software package"><svg class="icon" aria-hidden="true"><use href="#i-package"/></svg>Software Package</a>
+            <a class="resource" href="https://github.com/bramantys/InSAR_4Dviz_MScthesis/releases/download/SDV-v1.0.0/SDV_v1.0.0_user_manual.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open SDV user manual"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>User Manual</a>
+          </article>
+          <article class="bundle" id="pdv">
+            <div class="bundle-title">
+              <h3>PDV</h3>
+              <p>Spatiotemporal visualization software<br>for SPAMS-derived InSAR deformation products</p>
+            </div>
+            <div class="portal-grid">
+              <a class="portal" href="https://bramantys.github.io/InSAR_4Dviz_MScthesis/PDV_v1.0.0_Krimpen/" target="_blank" rel="noopener noreferrer" aria-label="Open PDV Krimpenerwaard interactive portal"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>Krimpenerwaard</a>
+              <a class="portal" href="https://bramantys.github.io/InSAR_4Dviz_MScthesis/PDV_v1.0.0_Delfland/" target="_blank" rel="noopener noreferrer" aria-label="Open PDV Midden-Delfland interactive portal"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>Midden-Delfland</a>
+            </div>
+            <a class="resource" href="https://github.com/bramantys/InSAR_4Dviz_MScthesis/releases/download/PDV-v1.0.0/PDV_v1.0.0.zip" target="_blank" rel="noopener noreferrer" aria-label="Download PDV v1.0.0 software package"><svg class="icon" aria-hidden="true"><use href="#i-package"/></svg>Software Package</a>
+            <a class="resource" href="https://github.com/bramantys/InSAR_4Dviz_MScthesis/releases/download/PDV-v1.0.0/PDV_v1.0.0_user_manual.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open PDV user manual"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>User Manual</a>
+          </article>
+        </div>
+      </section>
 
-    <a class="viewer-card p2-card current" href="Proto2_Parcel_1.0.0_KRIM/">
-      <strong>Prototype 2: Krimpenerwaard</strong>
-      <span>Parcel based</span>
-    </a>
+      <section class="section" id="customization" aria-labelledby="customization-heading">
+        <div class="heading">
+          <h2 id="customization-heading">C. Customization Examples</h2>
+          <p class="subtitle">Research extensions · Thesis Chapter 6</p>
+        </div>
+        <div class="two-col">
+          <article class="bundle custom-bundle">
+            <div class="custom-heading"><h3>SDV v1.0.1hex</h3><p>Hexagonal RUM Geometry</p></div>
+            <div class="custom-layout">
+              <a class="portal" href="https://bramantys.github.io/InSAR_4Dviz_MScthesis/sdv-jakarta-hex/" target="_blank" rel="noopener noreferrer" aria-label="Open SDV Jakarta hexagonal RUM interactive portal"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>Jakarta Hex</a>
+              <div class="custom-resources">
+                <a class="resource" href="https://github.com/bramantys/InSAR_4Dviz_MScthesis/releases/download/SDV-v1.0.0/SDV_v1.0.1hex.zip" target="_blank" rel="noopener noreferrer" aria-label="Download SDV v1.0.1hex software package"><svg class="icon" aria-hidden="true"><use href="#i-package"/></svg>Software Package</a>
+                <a class="resource" href="https://github.com/bramantys/InSAR_4Dviz_MScthesis/releases/download/SDV-v1.0.0/SDV_v1.0.0_user_manual.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open SDV user manual with customization instructions"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>User Manual</a>
+              </div>
+            </div>
+          </article>
+          <article class="bundle custom-bundle">
+            <div class="custom-heading"><h3>PDV v1.0.1mc</h3><p>Monte Carlo Data Integration</p></div>
+            <div class="custom-layout">
+              <a class="portal" href="https://bramantys.github.io/InSAR_4Dviz_MScthesis/PDV_v1.0.1mc_Krimpen/" target="_blank" rel="noopener noreferrer" aria-label="Open PDV Krimpenerwaard Monte Carlo interactive portal"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>Krimpenerwaard MC</a>
+              <div class="custom-resources">
+                <a class="resource" href="https://github.com/bramantys/InSAR_4Dviz_MScthesis/releases/download/PDV-v1.0.0/PDV_v1.0.1mc.zip" target="_blank" rel="noopener noreferrer" aria-label="Download PDV v1.0.1mc software package"><svg class="icon" aria-hidden="true"><use href="#i-package"/></svg>Software Package</a>
+                <a class="resource" href="https://github.com/bramantys/InSAR_4Dviz_MScthesis/releases/download/PDV-v1.0.0/PDV_v1.0.0_user_manual.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open PDV user manual with customization instructions"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>User Manual</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
 
-    <a class="viewer-card p1-card current" href="Proto1_RUM_1.0.1_GRON/">
-      <strong>Prototype 1: Groningen</strong>
-      <span>RUM based</span>
-    </a>
-
-    <a class="viewer-card p2-card current" href="Proto2_Parcel_1.0.0_DELF/">
-      <strong>Prototype 2: Delfland</strong>
-      <span>Parcel based</span>
-    </a>
+      <section class="section" id="earlier-prototypes" aria-labelledby="legacy-heading">
+        <div class="heading">
+          <h2 id="legacy-heading">D. Earlier Development Prototypes</h2>
+          <p class="subtitle">CesiumJS implementations · Thesis Chapter 5</p>
+        </div>
+        <div class="legacy-grid">
+          <a class="legacy-link" href="https://bramantys.github.io/InSAR_4Dviz_Cesium/P1_4.1.5.V6_4D_JKT/viz1_dev_v4_dualmode.html" target="_blank" rel="noopener noreferrer" aria-label="Open earlier CesiumJS Jakarta prototype"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>Jakarta</a>
+          <a class="legacy-link" href="https://bramantys.github.io/InSAR_4Dviz_Cesium/P1_4.1.5.V4_4D_MC_gron/viz1_dev_v4_dualmode.html" target="_blank" rel="noopener noreferrer" aria-label="Open earlier CesiumJS Groningen prototype"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>Groningen</a>
+          <a class="legacy-link" href="https://bramantys.github.io/InSAR_4Dviz_Cesium/P2_4.2.1.V5.3_Krimpen_MC_Github/viz2_parcel_viewer.html" target="_blank" rel="noopener noreferrer" aria-label="Open earlier CesiumJS Krimpenerwaard prototype"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>Krimpenerwaard</a>
+        </div>
+      </section>
+      <p class="desktop-note"><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg>Interactive portals are best experienced on a desktop or laptop computer.</p>
+      <footer class="site-footer">
+        <a class="repo-link" href="https://github.com/bramantys/InSAR_4Dviz_MScthesis" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub Repository</a>
+      </footer>
+    </main>
   </div>
+  <script>
+    (() => {
+      "use strict";
+      const gallery = document.getElementById("gallery");
+      const slides = [...gallery.querySelectorAll(".slide")];
+      const dots = [...gallery.querySelectorAll(".dot")];
+      const pauseButton = document.getElementById("pause-carousel");
+      const pauseIcon = pauseButton.querySelector("use");
+      const overlay = document.getElementById("video-overlay");
+      const player = document.getElementById("video-player");
+      const closeButton = document.getElementById("close-video");
+      const watchExternal = document.getElementById("watch-external");
+      const thumbs = [...document.querySelectorAll(".video-thumb")];
+      const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let index = 0;
+      let paused = motionPreference.matches;
+      let hovered = false;
+      let videoTrigger = null;
 
-  <h2>Earlier versions (CesiumJS)</h2>
-  <p class="section-note">
-    Earlier versions retained for comparison with the current releases.
-  </p>
+      function showSlide(number) {
+        index = (number + slides.length) % slides.length;
+        slides.forEach((slide, i) => { slide.hidden = i !== index; });
+        dots.forEach((dot, i) => dot.setAttribute("aria-current", String(i === index)));
+      }
 
-  <div class="viewer-grid">
-    <a class="viewer-card legacy-card" href="P1_4.1.5.V6_4D_JKT/viz1_dev_v4_dualmode.html">
-      <strong>Prototype 1: Jakarta</strong>
-      <span>RUM based</span>
-    </a>
+      function updatePauseButton() {
+        pauseButton.setAttribute("aria-label", paused ? "Resume slideshow" : "Pause slideshow");
+        pauseIcon.setAttribute("href", paused ? "#i-play" : "#i-pause");
+      }
 
-    <a class="viewer-card legacy-card" href="P2_4.2.1.V5.3_Krimpen_MC_Github/viz2_parcel_viewer.html">
-      <strong>Prototype 2: Krimpenerwaard</strong>
-      <span>Parcel based</span>
-    </a>
+      function selectSlide(number) {
+        showSlide(number);
+        // Keep a manually selected slide visible for reading.
+        paused = true;
+        updatePauseButton();
+      }
 
-    <a class="viewer-card legacy-card" href="P1_4.1.5.V4_4D_MC_gron/viz1_dev_v4_dualmode.html">
-      <strong>Prototype 1: Groningen</strong>
-      <span>RUM based</span>
-    </a>
-  </div>
+      gallery.querySelector(".prev").addEventListener("click", () => selectSlide(index - 1));
+      gallery.querySelector(".next").addEventListener("click", () => selectSlide(index + 1));
+      dots.forEach(dot => dot.addEventListener("click", () => selectSlide(Number(dot.dataset.slide))));
+      pauseButton.addEventListener("click", () => { paused = !paused; updatePauseButton(); });
+      gallery.addEventListener("pointerenter", () => { hovered = true; });
+      gallery.addEventListener("pointerleave", () => { hovered = false; });
+      gallery.addEventListener("keydown", event => {
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          selectSlide(index + (event.key === "ArrowLeft" ? -1 : 1));
+        }
+      });
+      motionPreference.addEventListener("change", event => {
+        if (event.matches) { paused = true; updatePauseButton(); }
+      });
+      updatePauseButton();
+      window.setInterval(() => {
+        if (!paused && !hovered && !document.hidden && overlay.hidden && !gallery.contains(document.activeElement)) {
+          showSlide(index + 1);
+        }
+      }, 3000);
 
-  <div class="note-box">
-    <ul>
-      <li>The current releases still contain several items that are being refined.</li>
-      <li>Video Mode is not available in this GitHub deployment; it is available in the local package.</li>
-    </ul>
-  </div>
+      function openVideo(thumb) {
+        const iframe = document.createElement("iframe");
+        iframe.title = thumb.dataset.title;
+        iframe.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(thumb.dataset.video) + "?autoplay=1&rel=0&playsinline=1";
+        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        iframe.allowFullscreen = true;
+        iframe.referrerPolicy = "strict-origin-when-cross-origin";
+        player.replaceChildren(iframe);
+        watchExternal.href = thumb.href;
+        videoTrigger = thumb;
+        thumbs.forEach(item => item.setAttribute("aria-current", String(item === thumb)));
+        gallery.hidden = true;
+        overlay.hidden = false;
+        closeButton.focus({ preventScroll: true });
+        // On a narrow device, a selected thumbnail can sit below the player.
+        if (window.innerWidth <= 820) overlay.scrollIntoView({ block: "nearest", behavior: "auto" });
+      }
 
-  <h2>Repository</h2>
-  <a class="repo-link" href="https://github.com/bramantys/InSAR_4Dviz_MScthesis" target="_blank" rel="noopener">
-    Open GitHub repository
-  </a>
+      function closeVideo() {
+        if (overlay.hidden) return;
+        // Removing the iframe stops playback completely.
+        player.replaceChildren();
+        overlay.hidden = true;
+        gallery.hidden = false;
+        thumbs.forEach(item => item.setAttribute("aria-current", "false"));
+        if (videoTrigger) videoTrigger.focus({ preventScroll: true });
+        videoTrigger = null;
+      }
+
+      thumbs.forEach(thumb => thumb.addEventListener("click", event => {
+        // Preserve the usual Ctrl/Cmd-click behaviour for opening YouTube separately.
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        openVideo(thumb);
+      }));
+      closeButton.addEventListener("click", closeVideo);
+      document.addEventListener("keydown", event => { if (event.key === "Escape" && !overlay.hidden) closeVideo(); });
+    })();
+  </script>
 </body>
 </html>
